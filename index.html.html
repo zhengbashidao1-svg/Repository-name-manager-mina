@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>マネージャーミナ</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e2430;
+      --muted: #6b7280;
+      --accent: #4f7cff;
+      --accent-2: #e8efff;
+      --line: #dbe3f0;
+      --good: #eaf8ef;
+      --soft: #f8fbff;
+      --warning: #fff8e9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 16px 92px;
+    }
+    .header { margin-bottom: 14px; }
+    .title {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 0 0 4px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 6px 18px rgba(41, 62, 110, 0.08);
+      margin-bottom: 14px;
+      border: 1px solid var(--line);
+    }
+    .mina-card {
+      background: linear-gradient(135deg, #f8fbff, #eef4ff);
+    }
+    .mina-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .avatar {
+      width: 92px;
+      height: 108px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #dfe9ff, #f8fbff);
+      border: 1px solid #cddcff;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .avatar svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    h2 { font-size: 17px; margin: 0 0 10px; }
+    p { margin: 0; }
+    .mina-name { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .speech { line-height: 1.5; font-size: 15px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .stat {
+      background: #fafcff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .value {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .mini {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+    .tasks { display: grid; gap: 8px; }
+    .task {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fcfdff;
+    }
+    .task input[type="checkbox"] { width: 18px; height: 18px; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button, .pill {
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button.active, .pill.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .primary {
+      width: 100%;
+      background: var(--accent);
+      color: white;
+      border: none;
+      font-weight: 700;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+    .secondary {
+      background: var(--soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      border: 1px solid var(--line);
+    }
+    .list { display: grid; gap: 10px; }
+    .item {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fbfdff;
+    }
+    textarea, input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      background: white;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(255,255,255,0.95);
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+    }
+    .nav-inner {
+      max-width: 520px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    }
+    .nav button {
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 13px;
+    }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .success { background: var(--good); border-color: #cfe7d6; }
+    .warning { background: var(--warning); border-color: #eadcb5; }
+    .muted { color: var(--muted); }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .inline-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .small-btn {
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .status-line {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .chat-log { display: grid; gap: 10px; max-height: 340px; overflow: auto; padding-right: 2px; }
+    .bubble { padding: 12px 14px; border-radius: 16px; line-height: 1.5; font-size: 14px; border: 1px solid var(--line); }
+    .bubble.user { background: #f3f7ff; margin-left: 40px; }
+    .bubble.mina { background: #fff; margin-right: 40px; }
+    .chat-input-row { display: flex; gap: 8px; margin-top: 10px; }
+    .chat-input-row input { flex: 1; }
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1 class="title">マネージャーミナ</h1>
+      <p class="subtitle">簡易版・スマホ向けホームアプリ</p>
+    </div>
+
+    <section id="home" class="screen active">
+      <div class="card mina-card">
+        <div class="mina-row">
+          <div class="avatar" aria-label="女性型アンドロイドのミナ">
+            <svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" role="img">
+              <defs>
+                <linearGradient id="hair" x1="0" x2="1">
+                  <stop offset="0%" stop-color="#d8e4ff"/>
+                  <stop offset="100%" stop-color="#a8c1ff"/>
+                </linearGradient>
+                <linearGradient id="suit" x1="0" x2="1">
+                  <stop offset="0%" stop-color="#f8fbff"/>
+                  <stop offset="100%" stop-color="#dfe9ff"/>
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="120" height="140" rx="20" fill="#eef4ff"/>
+              <path d="M32 36c3-16 17-25 29-25s27 9 29 25v16c0 23-14 39-29 39S32 75 32 52V36z" fill="#f6eee9" stroke="#c5d2f6"/>
+              <path d="M25 44c0-23 16-35 36-35 19 0 35 13 35 35v8c-5-8-8-10-15-13-6 7-17 12-31 13-8 1-15-1-25-8v0z" fill="url(#hair)"/>
+              <path d="M26 121c4-18 18-27 34-27 17 0 31 9 35 27" fill="url(#suit)" stroke="#c5d2f6" stroke-width="2"/>
+              <circle cx="49" cy="55" r="3.6" fill="#4f7cff"/>
+              <circle cx="73" cy="55" r="3.6" fill="#4f7cff"/>
+              <path d="M53 72c4 3 11 3 15 0" stroke="#9a6f6f" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              <circle cx="92" cy="54" r="5" fill="#dfe9ff" stroke="#8aa5ff" stroke-width="1.5"/>
+              <circle cx="92" cy="54" r="2" fill="#4f7cff"/>
+              <circle cx="60" cy="102" r="4" fill="#4f7cff" opacity="0.85"/>
+              <path d="M46 120h28" stroke="#8aa5ff" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="mina-name">ミナ</div>
+            <p class="speech" id="minaGreeting">おはよう、マスター。今日は無理しすぎず、でも1つは進めましょう。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="grid-2">
+          <div class="stat">
+            <div class="label">日付</div>
+            <div class="value" id="todayDate"></div>
+          </div>
+          <div class="stat">
+            <div class="label">今日のゴミ</div>
+            <div class="value" id="trashToday">-</div>
+            <div class="mini" id="trashTomorrow">明日：-</div>
+          </div>
+          <div class="stat">
+            <div class="label">睡眠</div>
+            <div class="value" id="sleepDisplay">未入力</div>
+          </div>
+          <div class="stat">
+            <div class="label">気分</div>
+            <div class="value" id="moodDisplay">未入力</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="inline-title">
+          <h2>天気</h2>
+          <button id="refreshWeather" class="small-btn">天気を更新</button>
+        </div>
+        <div class="grid-2">
+          <div class="stat"><div class="label">今日の天気</div><div class="value" id="weatherDisplay">取得中…</div></div>
+          <div class="stat"><div class="label">傘</div><div class="value" id="umbrellaDisplay">取得中…</div></div>
+        </div>
+        <div class="stat" style="margin-top:10px;"><div class="label">洗濯</div><div class="value" id="laundryDisplay">取得中…</div><div class="mini" id="laundryBest">今週のおすすめ：取得中…</div></div>
+        <div class="status-line" id="weatherStatus">上池袋の予報を自動で取得します。</div>
+      </div>
+
+      <div class="card">
+        <div class="row"><h2>今日やること</h2><span class="mini" id="progressText">0 / 3 完了</span></div>
+        <div class="tasks">
+          <label class="task"><input type="checkbox" class="todo-check" data-index="0"><span id="taskLabel0">やること1</span></label>
+          <label class="task"><input type="checkbox" class="todo-check" data-index="1"><span id="taskLabel1">やること2</span></label>
+          <label class="task"><input type="checkbox" class="todo-check" data-index="2"><span id="taskLabel2">やること3</span></label>
+        </div>
+      </div>
+
+
+
+      <div class="card">
+        <div class="inline-title">
+          <h2>ミナと会話</h2>
+          <button class="small-btn" id="goChatBtn">会話を開く</button>
+        </div>
+        <div class="secondary" id="chatPreview">チャットでもボタンでも返答できます。</div>
+      </div>
+
+      <div class="card">
+        <h2>今日の達成度</h2>
+        <div class="btns">
+          <span class="pill" id="badgeStudy">勉強</span>
+          <span class="pill" id="badgeOut">外出</span>
+          <span class="pill" id="badgeLife">生活</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="record" class="screen">
+      <div class="card">
+        <h2>記録</h2>
+        <div class="list">
+          <div class="item">
+            <div class="label">睡眠</div>
+            <div class="btns" id="sleepBtns">
+              <button data-sleep="6時間以下">6時間以下</button>
+              <button data-sleep="7時間">7時間</button>
+              <button data-sleep="8時間以上">8時間以上</button>
+            </div>
+          </div>
+          <div class="item">
+            <div class="label">気分</div>
+            <div class="btns" id="moodBtns">
+              <button data-mood="元気">元気</button>
+              <button data-mood="普通">普通</button>
+              <button data-mood="疲れ">疲れ</button>
+            </div>
+          </div>
+          <div class="item">
+            <div class="label">食事メモ</div>
+            <textarea id="foodMemo" placeholder="食べたものをメモ"></textarea>
+          </div>
+          <div class="item">
+            <div class="label">運動メモ</div>
+            <textarea id="exerciseMemo" placeholder="散歩・ストレッチなど"></textarea>
+          </div>
+        </div>
+        <button class="primary" id="saveRecord">記録を保存</button>
+      </div>
+    </section>
+
+    <section id="study" class="screen">
+      <div class="card">
+        <h2>学習</h2>
+        <div class="list">
+          <div class="item">
+            <div class="label">英語</div>
+            <textarea id="englishMemo" placeholder="例：過去形 / go→went / drink→drank"></textarea>
+          </div>
+          <div class="item">
+            <div class="label">ITパスポート</div>
+            <textarea id="itMemo" placeholder="例：セキュリティ / クラウド / 過去問の正答率"></textarea>
+          </div>
+          <div class="item">
+            <div class="label">苦手メモ</div>
+            <textarea id="weakMemo" placeholder="例：単語のスペル / 計算問題"></textarea>
+          </div>
+        </div>
+        <button class="primary" id="saveStudy">学習内容を保存</button>
+      </div>
+    </section>
+
+    <section id="memo" class="screen">
+      <div class="card">
+        <h2>メモ</h2>
+        <div class="list">
+          <div class="item">
+            <div class="label">明日の予定</div>
+            <textarea id="tomorrowMemo" placeholder="明日やることをメモ"></textarea>
+          </div>
+          <div class="item">
+            <div class="label">やりたいこと / アイデア</div>
+            <textarea id="ideaMemo" placeholder="AI、旅行、漫画、買い物など"></textarea>
+          </div>
+          <div class="item success">
+            <div class="label">今日の気づき</div>
+            <textarea id="insightMemo" placeholder="使いにくい点や改善したいところ"></textarea>
+          </div>
+          <div class="item warning">
+            <div class="label">未入力の補足メモ</div>
+            <textarea id="manualWeatherMemo" placeholder="自動取得がうまくいかない時の手動メモ"></textarea>
+            <div class="hint">天気の自動取得が失敗した時に、ここへ手動でメモできます。</div>
+          </div>
+          <div class="item">
+            <div class="label">今日やること3つ</div>
+            <input type="text" id="task0" placeholder="やること1" style="margin-bottom:8px;">
+            <input type="text" id="task1" placeholder="やること2" style="margin-bottom:8px;">
+            <input type="text" id="task2" placeholder="やること3">
+          </div>
+        </div>
+        <button class="primary" id="saveMemo">メモを保存</button>
+      </div>
+    </section>
+
+    <section id="chat" class="screen">
+      <div class="card">
+        <div class="inline-title">
+          <h2>ミナと会話</h2>
+          <span class="mini">チャット入力 / ボタン回答</span>
+        </div>
+        <div class="chat-log" id="chatLog"></div>
+        <div class="btns" id="quickReplies" style="margin-top:10px;"></div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="ミナに話しかける">
+          <button id="sendChat">送信</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>会話で使う入力欄</h2>
+        <div class="list">
+          <div class="item">
+            <div class="label">ミナのひとこと（手動入力）</div>
+            <input type="text" id="greetingInput" placeholder="ミナのひとことを入力">
+          </div>
+          <div class="item">
+            <div class="label">今日のゴミ（手動上書き）</div>
+            <input type="text" id="trashTodayInput" placeholder="例：燃えるゴミ">
+          </div>
+          <div class="item">
+            <div class="label">明日のゴミ（手動上書き）</div>
+            <input type="text" id="trashTomorrowInput" placeholder="例：缶・ペット・ビン">
+          </div>
+          <div class="item">
+            <div class="label">睡眠（自由入力）</div>
+            <input type="text" id="sleepCustom" placeholder="例：6.5時間 / 8時間以上">
+          </div>
+          <div class="item">
+            <div class="label">気分（自由入力）</div>
+            <input type="text" id="moodCustom" placeholder="例：まだ眠い / 普通 / 元気">
+          </div>
+          <div class="item">
+            <div class="label">今日の天気（手動上書き）</div>
+            <input type="text" id="weatherManualInput" placeholder="例：晴れ / くもり">
+          </div>
+          <div class="item">
+            <div class="label">傘（手動上書き）</div>
+            <input type="text" id="umbrellaManualInput" placeholder="例：不要 / 折りたたみ推奨">
+          </div>
+          <div class="item">
+            <div class="label">洗濯（手動上書き）</div>
+            <input type="text" id="laundryManualInput" placeholder="例：外干しOK / 外干しNG">
+          </div>
+        </div>
+        <button class="primary" id="saveChatSettings">会話まわりを保存</button>
+      </div>
+    </section>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-target="home">ホーム</button>
+      <button class="nav-btn" data-target="record">記録</button>
+      <button class="nav-btn" data-target="study">学習</button>
+      <button class="nav-btn" data-target="memo">メモ</button>
+      <button class="nav-btn" data-target="chat">会話</button>
+    </div>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'manager-mina-v2';
+    const LAT = 35.7407;
+    const LON = 139.7192;
+    const defaultData = {
+      sleep: '', mood: '', food: '', exercise: '', english: '', it: '', weak: '',
+      tomorrow: '', ideas: '', insights: '', manualWeatherMemo: '',
+      weather: '', umbrella: '', laundry: '', laundryBest: '', weatherFetchedAt: '',
+      greetingManual: '', trashTodayManual: '', trashTomorrowManual: '',
+      sleepCustom: '', moodCustom: '', weatherManual: '', umbrellaManual: '', laundryManual: '',
+      chatMessages: [], chatStage: 'start',
+      tasks: ['やること1', 'やること2', 'やること3'],
+      taskDone: [false, false, false]
+    };
+
+    function loadData() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? { ...defaultData, ...JSON.parse(saved) } : { ...defaultData };
+    }
+    function saveData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    let data = loadData();
+
+    function formatDateJP(date) {
+      return `${date.getFullYear()}年${date.getMonth()+1}月${date.getDate()}日`;
+    }
+
+    function getWeekOfMonth(date) {
+      return Math.ceil(date.getDate()/7);
+    }
+
+    function getTrashForDate(date) {
+      const day = date.getDay();
+      const week = getWeekOfMonth(date);
+      if (day === 1) return '紙・ダンボール・布・プラ';
+      if (day === 2) return '燃えるゴミ';
+      if (day === 5) return '燃えるゴミ';
+      if (day === 6) return '缶・ペット・ビン';
+      if (day === 3 && (week === 2 || week === 4)) return '金属・陶器・ガラス';
+      return 'なし';
+    }
+
+    function buildGreeting() {
+      if (data.mood === '疲れ') return '今日は無理しすぎないで、1つできたら十分です。';
+      if (data.sleep === '8時間以上') return 'よく眠れています。今日は落ち着いて前進しましょう。';
+      if ((data.weather || '').includes('雨')) return '今日は天気が不安定です。外出するなら傘を忘れずに。';
+      return 'おはよう、マスター。今日は無理しすぎず、でも1つは進めましょう。';
+    }
+
+    function updateHome() {
+      const today = new Date();
+      const tomorrow = new Date(today);
+      tomorrow.setDate(today.getDate() + 1);
+      document.getElementById('todayDate').textContent = formatDateJP(today);
+      document.getElementById('trashToday').textContent = data.trashTodayManual || getTrashForDate(today);
+      document.getElementById('trashTomorrow').textContent = `明日：${data.trashTomorrowManual || getTrashForDate(tomorrow)}`;
+      document.getElementById('sleepDisplay').textContent = data.sleepCustom || data.sleep || '未入力';
+      document.getElementById('moodDisplay').textContent = data.moodCustom || data.mood || '未入力';
+      document.getElementById('weatherDisplay').textContent = data.weatherManual || data.weather || '未取得';
+      document.getElementById('umbrellaDisplay').textContent = data.umbrellaManual || data.umbrella || '未取得';
+      document.getElementById('laundryDisplay').textContent = data.laundryManual || data.laundry || '未取得';
+      document.getElementById('laundryBest').textContent = data.laundryBest ? `今週のおすすめ：${data.laundryBest}` : '今週のおすすめ：未取得';
+      document.getElementById('weatherStatus').textContent = data.weatherFetchedAt
+        ? `最終更新：${data.weatherFetchedAt}`
+        : '上池袋の予報を自動で取得します。';
+      data.tasks.forEach((t, i) => {
+        document.getElementById(`taskLabel${i}`).textContent = t || `やること${i+1}`;
+        const cb = document.querySelector(`.todo-check[data-index="${i}"]`);
+        cb.checked = !!data.taskDone[i];
+      });
+      const count = data.taskDone.filter(Boolean).length;
+      document.getElementById('progressText').textContent = `${count} / 3 完了`;
+      document.getElementById('badgeStudy').classList.toggle('active', /英語|IT|勉強|過去問/.test((data.english||'') + (data.it||'')) || count > 0);
+      document.getElementById('badgeOut').classList.toggle('active', /外出|散歩|上野|池袋|買い物|友達/.test((data.tomorrow||'') + (data.ideas||'')));
+      document.getElementById('badgeLife').classList.toggle('active', !!data.sleep || !!data.food || !!data.exercise);
+      document.getElementById('minaGreeting').textContent = data.greetingManual || buildGreeting();
+      const latest = (data.chatMessages || []).filter(m => m.role === 'mina').slice(-1)[0];
+      document.getElementById('chatPreview').textContent = latest ? latest.text : 'チャットでもボタンでも返答できます。';
+    }
+
+    function initForms() {
+      document.getElementById('foodMemo').value = data.food;
+      document.getElementById('exerciseMemo').value = data.exercise;
+      document.getElementById('englishMemo').value = data.english;
+      document.getElementById('itMemo').value = data.it;
+      document.getElementById('weakMemo').value = data.weak;
+      document.getElementById('tomorrowMemo').value = data.tomorrow;
+      document.getElementById('ideaMemo').value = data.ideas;
+      document.getElementById('insightMemo').value = data.insights;
+      document.getElementById('manualWeatherMemo').value = data.manualWeatherMemo;
+      document.getElementById('greetingInput').value = data.greetingManual;
+      document.getElementById('trashTodayInput').value = data.trashTodayManual;
+      document.getElementById('trashTomorrowInput').value = data.trashTomorrowManual;
+      document.getElementById('sleepCustom').value = data.sleepCustom;
+      document.getElementById('moodCustom').value = data.moodCustom;
+      document.getElementById('weatherManualInput').value = data.weatherManual;
+      document.getElementById('umbrellaManualInput').value = data.umbrellaManual;
+      document.getElementById('laundryManualInput').value = data.laundryManual;
+      data.tasks.forEach((t,i) => document.getElementById(`task${i}`).value = t || '');
+
+      document.querySelectorAll('#sleepBtns button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.sleep === data.sleep);
+        btn.onclick = () => {
+          data.sleep = btn.dataset.sleep;
+          document.querySelectorAll('#sleepBtns button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          saveData(data); updateHome();
+        };
+      });
+      document.querySelectorAll('#moodBtns button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mood === data.mood);
+        btn.onclick = () => {
+          data.mood = btn.dataset.mood;
+          document.querySelectorAll('#moodBtns button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          saveData(data); updateHome();
+        };
+      });
+    }
+
+    function weatherCodeToJapanese(code) {
+      if ([0].includes(code)) return '晴れ';
+      if ([1,2].includes(code)) return '晴れ時々くもり';
+      if ([3].includes(code)) return 'くもり';
+      if ([45,48].includes(code)) return '霧';
+      if ([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code)) return '雨';
+      if ([71,73,75,77,85,86].includes(code)) return '雪';
+      if ([95,96,99].includes(code)) return '雷雨';
+      return 'くもり';
+    }
+
+    function umbrellaAdvice(precip, code) {
+      if (precip >= 60 || ['雨','雷雨','雪'].includes(weatherCodeToJapanese(code))) return '必要';
+      if (precip >= 20) return '折りたたみ推奨';
+      return '不要';
+    }
+
+    function laundryAdvice(precip, maxTemp, wind, code) {
+      const weather = weatherCodeToJapanese(code);
+      if (precip >= 40 || weather === '雨' || weather === '雷雨' || weather === '雪') return '外干しNG';
+      if (precip <= 10 && maxTemp >= 14) return '外干しOK';
+      if (precip <= 20 && wind >= 8) return '外干しOK';
+      return '部屋干し寄り';
+    }
+
+    function getBestLaundryDays(daily) {
+      const labels = ['日','月','火','水','木','金','土'];
+      const scored = daily.time.map((dateStr, i) => {
+        const d = new Date(dateStr + 'T00:00:00');
+        const precip = daily.precipitation_probability_max[i] ?? 0;
+        const temp = daily.temperature_2m_max[i] ?? 0;
+        const wind = daily.wind_speed_10m_max[i] ?? 0;
+        const code = daily.weather_code[i] ?? 3;
+        let score = 0;
+        if (precip <= 10) score += 3;
+        else if (precip <= 20) score += 2;
+        else if (precip <= 40) score += 1;
+        if (temp >= 15) score += 2;
+        else if (temp >= 11) score += 1;
+        if (wind >= 5 && wind <= 12) score += 1;
+        if (weatherCodeToJapanese(code).includes('晴れ')) score += 1;
+        return { date: d, label: `${d.getMonth()+1}/${d.getDate()}(${labels[d.getDay()]})`, score };
+      });
+      const later = scored.slice(1).sort((a,b) => b.score - a.score).slice(0,2);
+      if (!later.length) return '未取得';
+      return later.map(d => d.label).join(' / ');
+    }
+
+    async function fetchWeather() {
+      const status = document.getElementById('weatherStatus');
+      status.textContent = '天気を更新中…';
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&daily=weather_code,temperature_2m_max,precipitation_probability_max,wind_speed_10m_max&timezone=Asia%2FTokyo&forecast_days=7`;
+        const response = await fetch(url, { cache: 'no-store' });
+        if (!response.ok) throw new Error('天気の取得に失敗しました');
+        const json = await response.json();
+        const daily = json.daily;
+        const code = daily.weather_code[0];
+        const precip = daily.precipitation_probability_max[0] ?? 0;
+        const maxTemp = daily.temperature_2m_max[0] ?? 0;
+        const wind = daily.wind_speed_10m_max[0] ?? 0;
+
+        data.weather = `${weatherCodeToJapanese(code)} / ${Math.round(maxTemp)}℃`;
+        data.umbrella = umbrellaAdvice(precip, code);
+        data.laundry = laundryAdvice(precip, maxTemp, wind, code);
+        data.laundryBest = getBestLaundryDays(daily);
+        data.weatherFetchedAt = new Date().toLocaleString('ja-JP');
+        saveData(data);
+        updateHome();
+        status.textContent = `最終更新：${data.weatherFetchedAt}`;
+      } catch (error) {
+        console.error(error);
+        if (data.manualWeatherMemo) {
+          data.weather = data.weather || '手動メモを確認';
+          data.umbrella = data.umbrella || '手動メモを確認';
+          data.laundry = data.laundry || '手動メモを確認';
+          saveData(data);
+          updateHome();
+          status.textContent = '自動取得に失敗。手動メモを使ってください。';
+        } else {
+          status.textContent = '天気の自動取得に失敗しました。ネット接続を確認してください。';
+          document.getElementById('weatherDisplay').textContent = '取得失敗';
+          document.getElementById('umbrellaDisplay').textContent = '未取得';
+          document.getElementById('laundryDisplay').textContent = '未取得';
+        }
+      }
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.target).classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.todo-check').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const i = Number(cb.dataset.index);
+        data.taskDone[i] = cb.checked;
+        saveData(data);
+        updateHome();
+      });
+    });
+
+    document.getElementById('saveRecord').onclick = () => {
+      data.food = document.getElementById('foodMemo').value;
+      data.exercise = document.getElementById('exerciseMemo').value;
+      saveData(data); updateHome();
+      alert('記録を保存しました');
+    };
+
+    document.getElementById('saveStudy').onclick = () => {
+      data.english = document.getElementById('englishMemo').value;
+      data.it = document.getElementById('itMemo').value;
+      data.weak = document.getElementById('weakMemo').value;
+      saveData(data); updateHome();
+      alert('学習内容を保存しました');
+    };
+
+    document.getElementById('saveMemo').onclick = () => {
+      data.tomorrow = document.getElementById('tomorrowMemo').value;
+      data.ideas = document.getElementById('ideaMemo').value;
+      data.insights = document.getElementById('insightMemo').value;
+      data.manualWeatherMemo = document.getElementById('manualWeatherMemo').value;
+      data.tasks = [
+        document.getElementById('task0').value,
+        document.getElementById('task1').value,
+        document.getElementById('task2').value
+      ];
+      saveData(data); updateHome();
+      alert('メモを保存しました');
+    };
+
+
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"]/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[s]));
+    }
+
+    function ensureChat() {
+      if (!data.chatMessages || !data.chatMessages.length) {
+        data.chatMessages = [{ role: 'mina', text: 'こんにちは、マスター。チャットでも下のボタンでも返答できます。今の気分はどうですか？' }];
+        data.chatStage = 'mood';
+        saveData(data);
+      }
+    }
+
+    function getQuickReplies(stage) {
+      if (stage === 'mood') return ['元気', '普通', '疲れた'];
+      if (stage === 'plan') return ['勉強したい', '雑談したい', '外出したい'];
+      if (stage === 'study') return ['英語', 'ITパスポート', '今日は軽め'];
+      return ['今日は何する？', '勉強したい', '雑談したい'];
+    }
+
+    function renderChat() {
+      ensureChat();
+      const log = document.getElementById('chatLog');
+      log.innerHTML = (data.chatMessages || []).map(m => `<div class="bubble ${m.role === 'user' ? 'user' : 'mina'}">${escapeHtml(m.text)}</div>`).join('');
+      log.scrollTop = log.scrollHeight;
+      const quick = document.getElementById('quickReplies');
+      quick.innerHTML = '';
+      getQuickReplies(data.chatStage).forEach(text => {
+        const btn = document.createElement('button');
+        btn.textContent = text;
+        btn.addEventListener('click', () => handleUserMessage(text));
+        quick.appendChild(btn);
+      });
+    }
+
+    function minaReply(userText) {
+      const text = String(userText).trim();
+      const lower = text.toLowerCase();
+      if (data.chatStage === 'mood') {
+        data.chatStage = 'plan';
+        if (text.includes('疲')) return '今日は無理しすぎない日にしましょう。次は何をしたいですか？';
+        if (text.includes('元気')) return 'いいですね。今日は前に進めそうです。次は何をしたいですか？';
+        return 'いい感じです。次は何をしたいですか？';
+      }
+      if (data.chatStage === 'plan') {
+        if (text.includes('勉強')) { data.chatStage = 'study'; return '了解です。英語とITパスポート、どちらからやりますか？'; }
+        if (text.includes('雑談')) { data.chatStage = 'free'; return 'もちろんです。最近気になっていることはありますか？'; }
+        if (text.includes('外出')) { data.chatStage = 'free'; return 'いいですね。散歩、カフェ、買い物のどれに近いですか？'; }
+        data.chatStage = 'free';
+        return '了解です。チャットでもボタンでも続けられます。今日は何を一番進めたいですか？';
+      }
+      if (data.chatStage === 'study') {
+        if (text.includes('英語')) return '英語ですね。過去形、単語、会話のどれをやりますか？';
+        if (text.includes('IT')) return 'ITパスポートですね。過去問を5問ずつやるのがおすすめです。';
+        return '今日は軽めでOKです。5分だけでも進めましょう。';
+      }
+      if (lower.includes('天気')) return `今日の天気は「${data.weatherManual || data.weather || '未取得'}」、傘は「${data.umbrellaManual || data.umbrella || '未取得'}」です。`;
+      if (lower.includes('ゴミ')) return `今日のゴミは「${data.trashTodayManual || getTrashForDate(new Date())}」です。`;
+      if (lower.includes('睡眠')) return `睡眠は「${data.sleepCustom || data.sleep || '未入力'}」で記録しています。`;
+      return '了解です。続けて話してください。ボタンでも返答できます。';
+    }
+
+    function handleUserMessage(text) {
+      if (!String(text).trim()) return;
+      ensureChat();
+      data.chatMessages.push({ role: 'user', text: String(text).trim() });
+      const reply = minaReply(text);
+      data.chatMessages.push({ role: 'mina', text: reply });
+      saveData(data);
+      renderChat();
+      updateHome();
+    }
+
+    document.getElementById('refreshWeather').addEventListener('click', fetchWeather);
+
+    document.getElementById('saveChatSettings').onclick = () => {
+      data.greetingManual = document.getElementById('greetingInput').value;
+      data.trashTodayManual = document.getElementById('trashTodayInput').value;
+      data.trashTomorrowManual = document.getElementById('trashTomorrowInput').value;
+      data.sleepCustom = document.getElementById('sleepCustom').value;
+      data.moodCustom = document.getElementById('moodCustom').value;
+      data.weatherManual = document.getElementById('weatherManualInput').value;
+      data.umbrellaManual = document.getElementById('umbrellaManualInput').value;
+      data.laundryManual = document.getElementById('laundryManualInput').value;
+      saveData(data); updateHome(); renderChat();
+      alert('会話まわりを保存しました');
+    };
+
+    document.getElementById('sendChat').addEventListener('click', () => {
+      const input = document.getElementById('chatInput');
+      handleUserMessage(input.value);
+      input.value = '';
+    });
+    document.getElementById('chatInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('sendChat').click();
+      }
+    });
+    document.getElementById('goChatBtn').addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelector('.nav-btn[data-target="chat"]').classList.add('active');
+      document.getElementById('chat').classList.add('active');
+      renderChat();
+    });
+
+    updateHome();
+    initForms();
+    renderChat();
+    fetchWeather();
+  </script>
+</body>
+</html>
